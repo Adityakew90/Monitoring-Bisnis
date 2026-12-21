@@ -274,10 +274,12 @@
                                 <tr>
                                     <th class="py-2.5 px-2">No</th>
                                     <th class="py-2.5 px-2">Cabang</th>
-                                    <th class="py-2.5 px-2 text-right">Target (Satpam / Training)</th>
+                                    <th class="py-2.5 px-2 text-right">Target Satpam</th>
+                                    <th class="py-2.5 px-2 text-right">Target Training</th>
                                     <th class="py-2.5 px-2 text-right">Realisasi Satpam</th>
                                     <th class="py-2.5 px-2 text-right">Realisasi Training</th>
-                                    <th class="py-2.5 px-2 text-right">Capaian (Satpam / Training)</th>
+                                    <th class="py-2.5 px-2 text-right">Capaian Satpam</th>
+                                    <th class="py-2.5 px-2 text-right">Capaian Training</th>
                                     <th class="py-2.5 px-2 text-center">Status</th>
                                     <th class="py-2.5 px-2 text-center">Rank</th>
                                 </tr>
@@ -652,19 +654,36 @@
                 }
                 if (Array.isArray(payload.branches) && payload.branches.length > 0) {
                     branchesData = payload.branches
-                        .map((b, idx) => ({
-                            rank: Number(b.rank) || idx + 1,
-                            name: String(b.name || '').trim(),
-                            target: Number(b.target) || ((Number(b.targetSatpam) || 0) + (Number(b.targetTraining) || 0)),
-                            targetSatpam: Number(b.targetSatpam) || 0,
-                            targetTraining: Number(b.targetTraining) || 0,
-                            satpam: Number(b.satpam) || 0,
-                            training: Number(b.training) || 0,
-                            pct: Number(b.pct) || 0,
-                            pctSatpam: Number(b.pctSatpam) || 0,
-                            pctTraining: Number(b.pctTraining) || 0,
-                            status: String(b.status || 'On Track')
-                        }))
+                        .map((b, idx) => {
+                            const targetSatpam = Number(b.targetSatpam) || 0;
+                            const targetTraining = Number(b.targetTraining) || 0;
+                            const satpam = Number(b.satpam) || 0;
+                            const training = Number(b.training) || 0;
+                            const target = Number(b.target) || (targetSatpam + targetTraining);
+                            const pctSatpam = Number.isFinite(Number(b.pctSatpam)) && b.pctSatpam !== ''
+                                ? Number(b.pctSatpam)
+                                : (targetSatpam > 0 ? Number(((satpam / targetSatpam) * 100).toFixed(1)) : 0);
+                            const pctTraining = Number.isFinite(Number(b.pctTraining)) && b.pctTraining !== ''
+                                ? Number(b.pctTraining)
+                                : (targetTraining > 0 ? Number(((training / targetTraining) * 100).toFixed(1)) : 0);
+                            const pct = Number.isFinite(Number(b.pct)) && b.pct !== ''
+                                ? Number(b.pct)
+                                : (target > 0 ? Number((((satpam + training) / target) * 100).toFixed(1)) : 0);
+
+                            return {
+                                rank: Number(b.rank) || idx + 1,
+                                name: String(b.name || '').trim(),
+                                target,
+                                targetSatpam,
+                                targetTraining,
+                                satpam,
+                                training,
+                                pct,
+                                pctSatpam,
+                                pctTraining,
+                                status: String(b.status || 'On Track')
+                            };
+                        })
                         .filter(b => b.name);
                 }
                 if (Array.isArray(payload.users)) {
@@ -776,16 +795,12 @@
                     <tr class="hover:bg-slate-800/50">
                         <td class="py-2.5 px-2 text-slate-400">${start + i + 1}</td>
                         <td class="py-2.5 px-2 font-semibold text-white">${b.name}</td>
-                        <td class="py-2.5 px-2 text-right text-slate-300">
-                            <div>${b.target.toLocaleString()}</div>
-                            <div class="text-[10px] text-slate-400">${(b.targetSatpam || 0).toLocaleString()} / ${(b.targetTraining || 0).toLocaleString()}</div>
-                        </td>
+                        <td class="py-2.5 px-2 text-right text-slate-300">${(b.targetSatpam || 0).toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right text-slate-300">${(b.targetTraining || 0).toLocaleString()}</td>
                         <td class="py-2.5 px-2 text-right text-blue-300">${b.satpam.toLocaleString()}</td>
                         <td class="py-2.5 px-2 text-right text-purple-300">${b.training.toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400">
-                            <div>${b.pct.toFixed(1)}%</div>
-                            <div class="text-[10px] font-normal text-slate-300">${(b.pctSatpam || 0).toFixed(1)}% / ${(b.pctTraining || 0).toFixed(1)}%</div>
-                        </td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400">${(b.pctSatpam || 0).toFixed(1)}%</td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-cyan-400">${(b.pctTraining || 0).toFixed(1)}%</td>
                         <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeClass}">${b.status}</span></td>
                         <td class="py-2.5 px-2 text-center text-slate-300">${b.rank}</td>
                     </tr>
@@ -913,8 +928,25 @@
                 showToast('Anda tidak memiliki izin export data.');
                 return;
             }
-            const headers = ['No', 'Cabang', 'Target', 'Realisasi Satpam', 'Realisasi Training', 'Capaian (%)', 'Status', 'Rank'];
-            const rows = filteredBranches.map((b, i) => [i + 1, `"${b.name}"`, b.target, b.satpam, b.training, b.pct, `"${b.status}"`, b.rank]);
+            const headers = [
+                'No', 'Cabang', 'Target Total', 'Target Satpam', 'Target Training',
+                'Realisasi Satpam', 'Realisasi Training', 'Capaian Total (%)',
+                'Capaian Satpam (%)', 'Capaian Training (%)', 'Status', 'Rank'
+            ];
+            const rows = filteredBranches.map((b, i) => [
+                i + 1,
+                `"${b.name}"`,
+                b.target,
+                b.targetSatpam || 0,
+                b.targetTraining || 0,
+                b.satpam,
+                b.training,
+                b.pct,
+                b.pctSatpam || 0,
+                b.pctTraining || 0,
+                `"${b.status}"`,
+                b.rank
+            ]);
             const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
             const a = document.createElement('a');
             a.href = encodeURI(csv);
