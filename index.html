@@ -274,10 +274,10 @@
                                 <tr>
                                     <th class="py-2.5 px-2">No</th>
                                     <th class="py-2.5 px-2">Cabang</th>
-                                    <th class="py-2.5 px-2 text-right">Target</th>
+                                    <th class="py-2.5 px-2 text-right">Target (Satpam / Training)</th>
                                     <th class="py-2.5 px-2 text-right">Realisasi Satpam</th>
                                     <th class="py-2.5 px-2 text-right">Realisasi Training</th>
-                                    <th class="py-2.5 px-2 text-right">Capaian (%)</th>
+                                    <th class="py-2.5 px-2 text-right">Capaian (Satpam / Training)</th>
                                     <th class="py-2.5 px-2 text-center">Status</th>
                                     <th class="py-2.5 px-2 text-center">Rank</th>
                                 </tr>
@@ -655,10 +655,14 @@
                         .map((b, idx) => ({
                             rank: Number(b.rank) || idx + 1,
                             name: String(b.name || '').trim(),
-                            target: Number(b.target) || 0,
+                            target: Number(b.target) || ((Number(b.targetSatpam) || 0) + (Number(b.targetTraining) || 0)),
+                            targetSatpam: Number(b.targetSatpam) || 0,
+                            targetTraining: Number(b.targetTraining) || 0,
                             satpam: Number(b.satpam) || 0,
                             training: Number(b.training) || 0,
                             pct: Number(b.pct) || 0,
+                            pctSatpam: Number(b.pctSatpam) || 0,
+                            pctTraining: Number(b.pctTraining) || 0,
                             status: String(b.status || 'On Track')
                         }))
                         .filter(b => b.name);
@@ -772,10 +776,16 @@
                     <tr class="hover:bg-slate-800/50">
                         <td class="py-2.5 px-2 text-slate-400">${start + i + 1}</td>
                         <td class="py-2.5 px-2 font-semibold text-white">${b.name}</td>
-                        <td class="py-2.5 px-2 text-right text-slate-300">${b.target.toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right text-slate-300">
+                            <div>${b.target.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">${(b.targetSatpam || 0).toLocaleString()} / ${(b.targetTraining || 0).toLocaleString()}</div>
+                        </td>
                         <td class="py-2.5 px-2 text-right text-blue-300">${b.satpam.toLocaleString()}</td>
                         <td class="py-2.5 px-2 text-right text-purple-300">${b.training.toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400">${b.pct.toFixed(1)}%</td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400">
+                            <div>${b.pct.toFixed(1)}%</div>
+                            <div class="text-[10px] font-normal text-slate-300">${(b.pctSatpam || 0).toFixed(1)}% / ${(b.pctTraining || 0).toFixed(1)}%</div>
+                        </td>
                         <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeClass}">${b.status}</span></td>
                         <td class="py-2.5 px-2 text-center text-slate-300">${b.rank}</td>
                     </tr>
