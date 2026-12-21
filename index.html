@@ -280,7 +280,8 @@
                                     <th class="py-2.5 px-2 text-right">Realisasi Training</th>
                                     <th class="py-2.5 px-2 text-right">Capaian Satpam</th>
                                     <th class="py-2.5 px-2 text-right">Capaian Training</th>
-                                    <th class="py-2.5 px-2 text-center">Status</th>
+                                    <th class="py-2.5 px-2 text-center">Status Satpam</th>
+                                    <th class="py-2.5 px-2 text-center">Status Training</th>
                                     <th class="py-2.5 px-2 text-center">Rank</th>
                                 </tr>
                             </thead>
@@ -424,41 +425,41 @@
 
         // ==================== DATASET 35 CABANG ====================
         let branchesData = [
-            { rank: 1, name: 'Cirebon', target: 1200, satpam: 710, training: 510, pct: 101.7, status: 'Target Achieved' },
-            { rank: 2, name: 'Purwokerto', target: 1150, satpam: 680, training: 480, pct: 100.9, status: 'Target Achieved' },
-            { rank: 3, name: 'Makassar', target: 1400, satpam: 850, training: 540, pct: 99.3, status: 'On Track' },
-            { rank: 4, name: 'Ambon', target: 800, satpam: 460, training: 330, pct: 98.8, status: 'On Track' },
-            { rank: 5, name: 'Kupang', target: 750, satpam: 440, training: 300, pct: 98.7, status: 'On Track' },
-            { rank: 6, name: 'Palembang', target: 1100, satpam: 620, training: 450, pct: 97.3, status: 'On Track' },
-            { rank: 7, name: 'Surabaya', target: 1500, satpam: 890, training: 550, pct: 96.0, status: 'On Track' },
-            { rank: 8, name: 'Bandung', target: 1450, satpam: 860, training: 525, pct: 95.5, status: 'On Track' },
-            { rank: 9, name: 'Semarang', target: 1300, satpam: 770, training: 465, pct: 95.0, status: 'On Track' },
-            { rank: 10, name: 'Medan', target: 1350, satpam: 790, training: 485, pct: 94.4, status: 'On Track' },
-            { rank: 11, name: 'Yogyakarta', target: 1050, satpam: 610, training: 375, pct: 93.8, status: 'On Track' },
-            { rank: 12, name: 'Denpasar', target: 1100, satpam: 640, training: 385, pct: 93.2, status: 'On Track' },
-            { rank: 13, name: 'Balikpapan', target: 980, satpam: 570, training: 340, pct: 92.9, status: 'On Track' },
-            { rank: 14, name: 'Banjarmasin', target: 950, satpam: 550, training: 330, pct: 92.6, status: 'On Track' },
-            { rank: 15, name: 'Pekanbaru', target: 1020, satpam: 590, training: 350, pct: 92.2, status: 'On Track' },
-            { rank: 16, name: 'Manado', target: 880, satpam: 510, training: 298, pct: 91.8, status: 'On Track' },
-            { rank: 17, name: 'Pontianak', target: 870, satpam: 500, training: 295, pct: 91.4, status: 'On Track' },
-            { rank: 18, name: 'Malang', target: 990, satpam: 570, training: 330, pct: 90.9, status: 'On Track' },
-            { rank: 19, name: 'Solo', target: 940, satpam: 540, training: 310, pct: 90.4, status: 'On Track' },
-            { rank: 20, name: 'Jakarta 1', target: 1600, satpam: 920, training: 520, pct: 90.0, status: 'On Track' },
-            { rank: 21, name: 'Padang', target: 860, satpam: 490, training: 280, pct: 89.5, status: 'On Track' },
-            { rank: 22, name: 'Jambi', target: 780, satpam: 440, training: 252, pct: 88.7, status: 'Needs Review' },
-            { rank: 23, name: 'Samarinda', target: 820, satpam: 460, training: 262, pct: 88.0, status: 'Needs Review' },
-            { rank: 24, name: 'Mataram', target: 740, satpam: 415, training: 232, pct: 87.4, status: 'Needs Review' },
-            { rank: 25, name: 'Kendari', target: 700, satpam: 390, training: 218, pct: 86.9, status: 'Needs Review' },
-            { rank: 26, name: 'Palu', target: 690, satpam: 380, training: 214, pct: 86.1, status: 'Needs Review' },
-            { rank: 27, name: 'Bekasi', target: 1180, satpam: 650, training: 358, pct: 85.4, status: 'Needs Review' },
-            { rank: 28, name: 'Tangerang', target: 1150, satpam: 630, training: 345, pct: 84.8, status: 'Needs Review' },
-            { rank: 29, name: 'Bogor', target: 1080, satpam: 590, training: 318, pct: 84.1, status: 'Needs Review' },
-            { rank: 30, name: 'Serang', target: 810, satpam: 440, training: 235, pct: 83.3, status: 'Needs Review' },
-            { rank: 31, name: 'Jayapura', target: 650, satpam: 345, training: 183, pct: 81.2, status: 'Needs Review' },
-            { rank: 32, name: 'Ternate', target: 620, satpam: 325, training: 174, pct: 80.5, status: 'Needs Review' },
-            { rank: 33, name: 'Jakarta 2', target: 1400, satpam: 720, training: 392, pct: 79.4, status: 'At Risk' },
-            { rank: 34, name: 'Batam', target: 900, satpam: 455, training: 248, pct: 78.1, status: 'At Risk' },
-            { rank: 35, name: 'Lampung', target: 920, satpam: 455, training: 249, pct: 76.5, status: 'At Risk' }
+            { rank: 1, name: 'Cirebon', target: 1200, satpam: 710, training: 510, pct: 101.7, statusSatpam: 'Target Achieved', statusTraining: 'Target Achieved', status: 'Target Achieved' },
+            { rank: 2, name: 'Purwokerto', target: 1150, satpam: 680, training: 480, pct: 100.9, statusSatpam: 'Target Achieved', statusTraining: 'On Track', status: 'Target Achieved' },
+            { rank: 3, name: 'Makassar', target: 1400, satpam: 850, training: 540, pct: 99.3, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 4, name: 'Ambon', target: 800, satpam: 460, training: 330, pct: 98.8, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 5, name: 'Kupang', target: 750, satpam: 440, training: 300, pct: 98.7, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 6, name: 'Palembang', target: 1100, satpam: 620, training: 450, pct: 97.3, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 7, name: 'Surabaya', target: 1500, satpam: 890, training: 550, pct: 96.0, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 8, name: 'Bandung', target: 1450, satpam: 860, training: 525, pct: 95.5, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 9, name: 'Semarang', target: 1300, satpam: 770, training: 465, pct: 95.0, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 10, name: 'Medan', target: 1350, satpam: 790, training: 485, pct: 94.4, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 11, name: 'Yogyakarta', target: 1050, satpam: 610, training: 375, pct: 93.8, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 12, name: 'Denpasar', target: 1100, satpam: 640, training: 385, pct: 93.2, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 13, name: 'Balikpapan', target: 980, satpam: 570, training: 340, pct: 92.9, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 14, name: 'Banjarmasin', target: 950, satpam: 550, training: 330, pct: 92.6, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 15, name: 'Pekanbaru', target: 1020, satpam: 590, training: 350, pct: 92.2, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 16, name: 'Manado', target: 880, satpam: 510, training: 298, pct: 91.8, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 17, name: 'Pontianak', target: 870, satpam: 500, training: 295, pct: 91.4, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 18, name: 'Malang', target: 990, satpam: 570, training: 330, pct: 90.9, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 19, name: 'Solo', target: 940, satpam: 540, training: 310, pct: 90.4, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 20, name: 'Jakarta 1', target: 1600, satpam: 920, training: 520, pct: 90.0, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 21, name: 'Padang', target: 860, satpam: 490, training: 280, pct: 89.5, statusSatpam: 'On Track', statusTraining: 'On Track', status: 'On Track' },
+            { rank: 22, name: 'Jambi', target: 780, satpam: 440, training: 252, pct: 88.7, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 23, name: 'Samarinda', target: 820, satpam: 460, training: 262, pct: 88.0, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 24, name: 'Mataram', target: 740, satpam: 415, training: 232, pct: 87.4, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 25, name: 'Kendari', target: 700, satpam: 390, training: 218, pct: 86.9, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 26, name: 'Palu', target: 690, satpam: 380, training: 214, pct: 86.1, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 27, name: 'Bekasi', target: 1180, satpam: 650, training: 358, pct: 85.4, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 28, name: 'Tangerang', target: 1150, satpam: 630, training: 345, pct: 84.8, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 29, name: 'Bogor', target: 1080, satpam: 590, training: 318, pct: 84.1, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 30, name: 'Serang', target: 810, satpam: 440, training: 235, pct: 83.3, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 31, name: 'Jayapura', target: 650, satpam: 345, training: 183, pct: 81.2, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 32, name: 'Ternate', target: 620, satpam: 325, training: 174, pct: 80.5, statusSatpam: 'Needs Review', statusTraining: 'Needs Review', status: 'Needs Review' },
+            { rank: 33, name: 'Jakarta 2', target: 1400, satpam: 720, training: 392, pct: 79.4, statusSatpam: 'At Risk', statusTraining: 'At Risk', status: 'At Risk' },
+            { rank: 34, name: 'Batam', target: 900, satpam: 455, training: 248, pct: 78.1, statusSatpam: 'At Risk', statusTraining: 'At Risk', status: 'At Risk' },
+            { rank: 35, name: 'Lampung', target: 920, satpam: 455, training: 249, pct: 76.5, statusSatpam: 'At Risk', statusTraining: 'At Risk', status: 'At Risk' }
         ];
 
         let periodConfigs = {
@@ -495,7 +496,7 @@
         const USERS_STORAGE_KEY = 'pkss_dashboard_users_v1';
         const SESSION_STORAGE_KEY = 'pkss_dashboard_session_v1';
         const SHEET_URL_STORAGE_KEY = 'pkss_dashboard_sheet_url_v1';
-        const DEFAULT_SHEET_WEB_APP_URL = ''; // Opsional: isi URL Apps Script agar otomatis aktif di semua browser
+        const DEFAULT_SHEET_WEB_APP_URL = '';
 
         const defaultMasterAdmin = {
             username: 'admin', password: 'pkss2026', fullName: 'Master Admin',
@@ -635,7 +636,6 @@
             if (!url) return false;
 
             try {
-                // Gunakan URL langsung tanpa header/cache custom agar tidak memicu CORS preflight di Google Apps Script
                 const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const text = await res.text();
@@ -670,6 +670,9 @@
                                 ? Number(b.pct)
                                 : (target > 0 ? Number((((satpam + training) / target) * 100).toFixed(1)) : 0);
 
+                            const statusSatpam = String(b.statusSatpam || b.status || 'On Track').trim();
+                            const statusTraining = String(b.statusTraining || statusSatpam || 'On Track').trim();
+
                             return {
                                 rank: Number(b.rank) || idx + 1,
                                 name: String(b.name || '').trim(),
@@ -681,7 +684,9 @@
                                 pct,
                                 pctSatpam,
                                 pctTraining,
-                                status: String(b.status || 'On Track')
+                                statusSatpam,
+                                statusTraining,
+                                status: statusSatpam
                             };
                         })
                         .filter(b => b.name);
@@ -789,6 +794,13 @@
             }).join('') : `<div class="text-[11px] text-slate-500">Menampilkan ${permitted.length} cabang sesuai akses Anda.</div>`;
         }
 
+        function getStatusBadgeClass(status) {
+            if (status === 'Target Achieved') return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+            if (status === 'On Track') return 'bg-blue-500/15 text-blue-400 border-blue-500/30';
+            if (status === 'At Risk') return 'bg-red-500/15 text-red-400 border-red-500/30';
+            return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        }
+
         function renderTable() {
             const tbody = document.getElementById('branchTableBody');
             const category = document.getElementById('categoryFilter')?.value || 'ALL';
@@ -801,13 +813,8 @@
             const trainingDim = category === 'SATPAM' ? 'opacity-45' : '';
 
             tbody.innerHTML = slice.map((b, i) => {
-                const badgeClass = b.status === 'Target Achieved'
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : b.status === 'On Track'
-                        ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
-                        : b.status === 'At Risk'
-                            ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                            : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                const stSatpam = b.statusSatpam || b.status || 'On Track';
+                const stTraining = b.statusTraining || b.status || 'On Track';
                 return `
                     <tr class="hover:bg-slate-800/50">
                         <td class="py-2.5 px-2 text-slate-400">${start + i + 1}</td>
@@ -818,7 +825,8 @@
                         <td class="py-2.5 px-2 text-right text-purple-300 ${trainingDim}">${b.training.toLocaleString()}</td>
                         <td class="py-2.5 px-2 text-right font-semibold text-emerald-400 ${satpamDim}">${(b.pctSatpam || 0).toFixed(1)}%</td>
                         <td class="py-2.5 px-2 text-right font-semibold text-cyan-400 ${trainingDim}">${(b.pctTraining || 0).toFixed(1)}%</td>
-                        <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeClass}">${b.status}</span></td>
+                        <td class="py-2.5 px-2 text-center ${satpamDim}"><span class="px-2 py-0.5 rounded-full text-[10px] border ${getStatusBadgeClass(stSatpam)}">${stSatpam}</span></td>
+                        <td class="py-2.5 px-2 text-center ${trainingDim}"><span class="px-2 py-0.5 rounded-full text-[10px] border ${getStatusBadgeClass(stTraining)}">${stTraining}</span></td>
                         <td class="py-2.5 px-2 text-center text-slate-300">${b.rank}</td>
                     </tr>
                 `;
@@ -968,7 +976,7 @@
             const headers = [
                 'No', 'Cabang', 'Target Total', 'Target Satpam', 'Target Training',
                 'Realisasi Satpam', 'Realisasi Training', 'Capaian Total (%)',
-                'Capaian Satpam (%)', 'Capaian Training (%)', 'Status', 'Rank'
+                'Capaian Satpam (%)', 'Capaian Training (%)', 'Status Satpam', 'Status Training', 'Rank'
             ];
             const rows = filteredBranches.map((b, i) => [
                 i + 1,
@@ -981,7 +989,8 @@
                 b.pct,
                 b.pctSatpam || 0,
                 b.pctTraining || 0,
-                `"${b.status}"`,
+                `"${b.statusSatpam || b.status || ''}"`,
+                `"${b.statusTraining || b.status || ''}"`,
                 b.rank
             ]);
             const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
