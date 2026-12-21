@@ -752,36 +752,53 @@
 
         function renderTopBottom5() {
             const permitted = getPermittedBranches();
-            const top5 = permitted.slice(0, 5);
-            const bottom5 = permitted.length > 5 ? permitted.slice(-5) : [];
+            const category = document.getElementById('categoryFilter')?.value || 'ALL';
+            const getMetricPct = (b) => {
+                if (category === 'SATPAM') return Number(b.pctSatpam ?? b.pct ?? 0);
+                if (category === 'TRAINING') return Number(b.pctTraining ?? b.pct ?? 0);
+                return Number(b.pct ?? 0);
+            };
+            const sorted = [...permitted].sort((a, b) => getMetricPct(b) - getMetricPct(a));
+            const top5 = sorted.slice(0, 5);
+            const bottom5 = sorted.length > 5 ? sorted.slice(-5).reverse() : [];
 
-            document.getElementById('top5Container').innerHTML = top5.map(b => `
+            document.getElementById('top5Container').innerHTML = top5.map(b => {
+                const pct = getMetricPct(b);
+                return `
                 <div class="flex items-center gap-3 text-xs">
                     <span class="w-20 text-slate-300 font-medium truncate">${b.name}</span>
                     <div class="flex-1 h-3 bg-slate-800 rounded-sm overflow-hidden">
-                        <div class="h-full progress-bar-emerald rounded-sm" style="width: ${Math.min(b.pct, 100)}%"></div>
+                        <div class="h-full progress-bar-emerald rounded-sm" style="width: ${Math.min(pct, 100)}%"></div>
                     </div>
-                    <span class="w-11 text-right font-semibold text-emerald-400">${b.pct.toFixed(1)}%</span>
+                    <span class="w-11 text-right font-semibold text-emerald-400">${pct.toFixed(1)}%</span>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
-            document.getElementById('bottom5Container').innerHTML = bottom5.length ? bottom5.map(b => `
+            document.getElementById('bottom5Container').innerHTML = bottom5.length ? bottom5.map(b => {
+                const pct = getMetricPct(b);
+                return `
                 <div class="flex items-center gap-3 text-xs">
                     <span class="w-20 text-slate-300 font-medium truncate">${b.name}</span>
                     <div class="flex-1 h-3 bg-slate-800 rounded-sm overflow-hidden">
-                        <div class="h-full ${b.pct < 79 ? 'progress-bar-coral' : 'progress-bar-amber'} rounded-sm" style="width: ${b.pct}%"></div>
+                        <div class="h-full ${pct < 79 ? 'progress-bar-coral' : 'progress-bar-amber'} rounded-sm" style="width: ${Math.min(pct, 100)}%"></div>
                     </div>
-                    <span class="w-11 text-right font-semibold ${b.pct < 79 ? 'text-red-400' : 'text-amber-400'}">${b.pct.toFixed(1)}%</span>
+                    <span class="w-11 text-right font-semibold ${pct < 79 ? 'text-red-400' : 'text-amber-400'}">${pct.toFixed(1)}%</span>
                 </div>
-            `).join('') : `<div class="text-[11px] text-slate-500">Menampilkan ${permitted.length} cabang sesuai akses Anda.</div>`;
+            `;
+            }).join('') : `<div class="text-[11px] text-slate-500">Menampilkan ${permitted.length} cabang sesuai akses Anda.</div>`;
         }
 
         function renderTable() {
             const tbody = document.getElementById('branchTableBody');
+            const category = document.getElementById('categoryFilter')?.value || 'ALL';
             const totalPages = Math.max(1, Math.ceil(filteredBranches.length / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
             const start = (currentPage - 1) * pageSize;
             const slice = filteredBranches.slice(start, start + pageSize);
+
+            const satpamDim = category === 'TRAINING' ? 'opacity-45' : '';
+            const trainingDim = category === 'SATPAM' ? 'opacity-45' : '';
 
             tbody.innerHTML = slice.map((b, i) => {
                 const badgeClass = b.status === 'Target Achieved'
@@ -795,12 +812,12 @@
                     <tr class="hover:bg-slate-800/50">
                         <td class="py-2.5 px-2 text-slate-400">${start + i + 1}</td>
                         <td class="py-2.5 px-2 font-semibold text-white">${b.name}</td>
-                        <td class="py-2.5 px-2 text-right text-slate-300">${(b.targetSatpam || 0).toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right text-slate-300">${(b.targetTraining || 0).toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right text-blue-300">${b.satpam.toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right text-purple-300">${b.training.toLocaleString()}</td>
-                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400">${(b.pctSatpam || 0).toFixed(1)}%</td>
-                        <td class="py-2.5 px-2 text-right font-semibold text-cyan-400">${(b.pctTraining || 0).toFixed(1)}%</td>
+                        <td class="py-2.5 px-2 text-right text-slate-300 ${satpamDim}">${(b.targetSatpam || 0).toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right text-slate-300 ${trainingDim}">${(b.targetTraining || 0).toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right text-blue-300 ${satpamDim}">${b.satpam.toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right text-purple-300 ${trainingDim}">${b.training.toLocaleString()}</td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-emerald-400 ${satpamDim}">${(b.pctSatpam || 0).toFixed(1)}%</td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-cyan-400 ${trainingDim}">${(b.pctTraining || 0).toFixed(1)}%</td>
                         <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeClass}">${b.status}</span></td>
                         <td class="py-2.5 px-2 text-center text-slate-300">${b.rank}</td>
                     </tr>
@@ -890,6 +907,15 @@
             const permitted = getPermittedBranches();
             const isFull = permitted.length === branchesData.length;
 
+            const satpamCard = document.getElementById('kpiSatpamVal').closest('.card-surface');
+            const trainingCard = document.getElementById('kpiTrainingVal').closest('.card-surface');
+            satpamCard.classList.toggle('opacity-50', category === 'TRAINING');
+            trainingCard.classList.toggle('opacity-50', category === 'SATPAM');
+            satpamCard.classList.toggle('ring-1', category === 'SATPAM');
+            satpamCard.classList.toggle('ring-blue-500/60', category === 'SATPAM');
+            trainingCard.classList.toggle('ring-1', category === 'TRAINING');
+            trainingCard.classList.toggle('ring-purple-500/60', category === 'TRAINING');
+
             if (branch === 'ALL' && isFull) {
                 document.getElementById('kpiSatpamVal').textContent = cfg.satpam.toLocaleString();
                 document.getElementById('kpiSatpamTarget').textContent = `Target: ${cfg.satpamTarget.toLocaleString()} (${cfg.satpamPct}% Achieved)`;
@@ -905,20 +931,31 @@
             } else if (branch === 'ALL') {
                 const s = permitted.reduce((a, b) => a + b.satpam, 0);
                 const t = permitted.reduce((a, b) => a + b.training, 0);
+                const ts = permitted.reduce((a, b) => a + (b.targetSatpam || 0), 0);
+                const tt = permitted.reduce((a, b) => a + (b.targetTraining || 0), 0);
+                const sp = ts > 0 ? ((s / ts) * 100).toFixed(1) : '0.0';
+                const tp = tt > 0 ? ((t / tt) * 100).toFixed(1) : '0.0';
                 document.getElementById('kpiSatpamVal').textContent = s.toLocaleString();
+                document.getElementById('kpiSatpamTarget').textContent = `Target: ${ts.toLocaleString()} (${sp}% Achieved)`;
                 document.getElementById('kpiTrainingVal').textContent = t.toLocaleString();
+                document.getElementById('kpiTrainingTarget').textContent = `Target: ${tt.toLocaleString()} (${tp}% Achieved)`;
                 document.getElementById('kpiBranchVal').textContent = String(permitted.length);
                 filteredBranches = [...permitted];
             } else {
                 const b = permitted.find(x => x.name === branch);
                 if (b) {
+                    const sp = (b.pctSatpam || 0).toFixed(1);
+                    const tp = (b.pctTraining || 0).toFixed(1);
                     document.getElementById('kpiSatpamVal').textContent = b.satpam.toLocaleString();
+                    document.getElementById('kpiSatpamTarget').textContent = `Target: ${(b.targetSatpam || 0).toLocaleString()} (${sp}% Achieved)`;
                     document.getElementById('kpiTrainingVal').textContent = b.training.toLocaleString();
+                    document.getElementById('kpiTrainingTarget').textContent = `Target: ${(b.targetTraining || 0).toLocaleString()} (${tp}% Achieved)`;
                     document.getElementById('kpiBranchVal').textContent = '1';
                     filteredBranches = [b];
                 }
             }
             currentPage = 1;
+            renderTopBottom5();
             renderTable();
             initPeriodicChart(cfg, category);
         }
