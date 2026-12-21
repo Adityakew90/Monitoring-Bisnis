@@ -254,7 +254,10 @@
                     </div>
                 </div>
                 <div class="lg:col-span-4 card-surface rounded-xl p-4 sm:p-5 flex flex-col">
-                    <h3 class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider mb-4">Proporsi Program &amp; Sertifikasi</h3>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h3 class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">Proporsi Program &amp; Sertifikasi</h3>
+                        <span id="doughnutScopeLabel" class="text-[10px] text-slate-400 truncate">YTD • All Cabang</span>
+                    </div>
                     <div class="flex-1 h-64 sm:h-72 flex items-center justify-center">
                         <canvas id="doughnutChart"></canvas>
                     </div>
@@ -405,6 +408,7 @@
                     <p class="text-slate-200 font-semibold">Tab yang diharapkan pada Google Sheet:</p>
                     <p>• <code class="text-emerald-300">periode</code> (YTD, DEC, Q4)</p>
                     <p>• <code class="text-emerald-300">cabang</code> (35 cabang)</p>
+                    <p>• <code class="text-emerald-300">proporsi</code> (opsional: period, branch, program, value)</p>
                     <p>• <code class="text-emerald-300">users</code> (opsional, sinkronisasi akun)</p>
                 </div>
                 <div class="flex items-center justify-between pt-2">
@@ -490,6 +494,16 @@
                 trainingSeries: [1080, 1140, 1200],
                 cumPct: [91.0, 92.2, 93.1]
             }
+        };
+
+        let proportionsData = [];
+
+        const PROGRAM_META = {
+            'Gada Pratama': { category: 'SATPAM', color: '#3b82f6', defaultWeight: 38 },
+            'Gada Madya': { category: 'SATPAM', color: '#6366f1', defaultWeight: 18 },
+            'Gada Utama': { category: 'SATPAM', color: '#10b981', defaultWeight: 8 },
+            'Service Excellence': { category: 'TRAINING', color: '#f97316', defaultWeight: 22 },
+            'Hospitality & Security': { category: 'TRAINING', color: '#eab308', defaultWeight: 14 }
         };
 
         // ==================== AUTH & RBAC ====================
@@ -599,7 +613,6 @@
             populateBranchDropdown();
             renderTopBottom5();
             applyFilters();
-            initDoughnutChart();
         }
 
         function openSheetModal() {
@@ -615,8 +628,10 @@
         function clearSheetUrl() {
             localStorage.removeItem(SHEET_URL_STORAGE_KEY);
             remoteUsers = [];
+            proportionsData = [];
             document.getElementById('sheetWebAppUrl').value = '';
             closeSheetModal();
+            applyFilters();
             showToast('Kembali menggunakan data bawaan/lokal');
         }
 
@@ -690,6 +705,9 @@
                             };
                         })
                         .filter(b => b.name);
+                }
+                if (Array.isArray(payload.proportions)) {
+                    proportionsData = payload.proportions;
                 }
                 if (Array.isArray(payload.users)) {
                     remoteUsers = payload.users.filter(u => u && u.username && u.username.toLowerCase() !== 'admin');
@@ -882,18 +900,91 @@
             });
         }
 
-        function initDoughnutChart() {
+        function computeDoughnutData(period, branch, category, permitted) {
+            const labelEl = document.getElementById('doughnutScopeLabel');
+            if (labelEl) {
+                labelEl.textContent = `${period} • ${branch === 'ALL' ? 'All Cabang' : branch}`;
+            }
+
+            // 1. Jika ada data dari tab `proporsi` di Google Sheets, prioritaskan yang cocok dengan period & branch
+            if (Array.isArray(proportionsData) && proportionsData.length > 0) {
+                const matchBranch = proportionsData.filter(p =>
+                    (p.period === period || p.period === 'ALL') &&
+                    (branch === 'ALL' ? p.branch === 'ALL' || true : p.branch === branch)
+                );
+                const rows = matchBranch.length ? matchBranch : proportionsData;
+                const map = new Map();
+                rows.forEach(r => {
+                    const meta = PROGRAM_META[r.program] || { category: 'ALL', color: '#38bdf8' };
+                    if (category !== 'ALL' && meta.category !== 'ALL' && meta.category !== category) return;
+                    map.set(r.program, {
+                        value: (map.get(r.program)?.value || 0) + (Number(r.value) || 0),
+                        color: meta.color
+                    });
+                });
+                if (map.size > 0) {
+                    const labels = Array.from(map.keys());
+                    const values = labels.map(k => map.get(k).value);
+                    const colors = labels.map(k => map.get(k).color);
+                    return { labels, values, colors };
+                }
+            }
+
+            // 2. Fallback dinamis dari realisasi Satpam & Training pada cabang/periode terpilih
+            const scopeBranches = branch === 'ALL'
+                ? permitted
+                : permitted.filter(b => b.name === branch);
+            const periodFactor = period === 'DEC' ? 0.1 : (period === 'Q4' ? 0.28 : 1);
+
+            const satpamTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.satpam) || 0), 0) * periodFactor;
+            const trainingTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.training) || 0), 0) * periodFactor;
+
+            const satpamItems = [
+                { label: 'Gada Pratama', value: Math.round(satpamTotal * 0.59), color: '#3b82f6' },
+                { label: 'Gada Madya', value: Math.round(satpamTotal * 0.28), color: '#6366f1' },
+                { label: 'Gada Utama', value: Math.round(satpamTotal * 0.13), color: '#10b981' }
+            ];
+            const trainingItems = [
+                { label: 'Service Excellence', value: Math.round(trainingTotal * 0.61), color: '#f97316' },
+                { label: 'Hospitality & Security', value: Math.round(trainingTotal * 0.39), color: '#eab308' }
+            ];
+
+            let items = [];
+            if (category === 'SATPAM') items = satpamItems;
+            else if (category === 'TRAINING') items = trainingItems;
+            else items = [...satpamItems, ...trainingItems];
+
+            const sum = items.reduce((a, x) => a + x.value, 0);
+            if (sum <= 0) {
+                return {
+                    labels: ['Gada Pratama', 'Gada Madya', 'Gada Utama', 'Service Excellence', 'Hospitality & Security'],
+                    values: [38, 18, 8, 22, 14],
+                    colors: ['#3b82f6', '#6366f1', '#10b981', '#f97316', '#eab308']
+                };
+            }
+
+            const pctValues = items.map(x => Number(((x.value / sum) * 100).toFixed(1)));
+            return {
+                labels: items.map(x => x.label),
+                values: pctValues,
+                colors: items.map(x => x.color)
+            };
+        }
+
+        function initDoughnutChart(period = 'YTD', branch = 'ALL', category = 'ALL', permitted = branchesData) {
             const canvas = document.getElementById('doughnutChart');
             if (!canvas || typeof Chart === 'undefined') return;
             if (doughnutChartInstance) doughnutChartInstance.destroy();
 
+            const { labels, values, colors } = computeDoughnutData(period, branch, category, permitted);
+
             doughnutChartInstance = new Chart(canvas, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Gada Pratama', 'Gada Madya', 'Gada Utama', 'Service Excellence', 'Hospitality & Security'],
+                    labels,
                     datasets: [{
-                        data: [38, 18, 8, 22, 14],
-                        backgroundColor: ['#3b82f6', '#a855f7', '#10b981', '#f97316', '#eab308'],
+                        data: values,
+                        backgroundColor: colors,
                         borderWidth: 0
                     }]
                 },
@@ -966,6 +1057,7 @@
             renderTopBottom5();
             renderTable();
             initPeriodicChart(cfg, category);
+            initDoughnutChart(period, branch, category, permitted);
         }
 
         function exportCSV() {
