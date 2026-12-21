@@ -557,6 +557,27 @@
             return (localStorage.getItem(SHEET_URL_STORAGE_KEY) || DEFAULT_SHEET_WEB_APP_URL || '').trim();
         }
 
+        function normalizePctDisplay(val) {
+            if (val === undefined || val === null || String(val).trim() === '') return 0;
+            const rawStr = String(val).trim();
+            const hasPercentSign = rawStr.includes('%');
+            const num = Number(rawStr.replace(',', '.').replace(/[^0-9.-]/g, ''));
+            if (!Number.isFinite(num)) return 0;
+            const scaled = (!hasPercentSign && num > 0 && num <= 1) ? num * 100 : num;
+            return Number(scaled.toFixed(1));
+        }
+
+        function formatRevenueDisplay(val) {
+            if (val === undefined || val === null || String(val).trim() === '') return '0 B';
+            if (typeof val === 'number') return `${Number(val.toFixed(1))} B`;
+            const cleaned = String(val).replace(/^Rp\s*/i, '').replace(',', '.').trim();
+            const num = Number(cleaned);
+            if (Number.isFinite(num) && !/[a-zA-Z]/.test(cleaned)) {
+                return `${Number(num.toFixed(1))} B`;
+            }
+            return cleaned;
+        }
+
         function togglePasswordVisibility(id) {
             const el = document.getElementById(id);
             el.type = el.type === 'password' ? 'text' : 'password';
@@ -665,7 +686,19 @@
                 }
 
                 if (payload.periods && typeof payload.periods === 'object') {
-                    periodConfigs = { ...periodConfigs, ...payload.periods };
+                    const normalizedPeriods = {};
+                    Object.entries(payload.periods).forEach(([k, v]) => {
+                        if (!v || typeof v !== 'object') return;
+                        normalizedPeriods[k] = {
+                            ...v,
+                            satpamPct: normalizePctDisplay(v.satpamPct),
+                            trainingPct: normalizePctDisplay(v.trainingPct),
+                            revPct: normalizePctDisplay(v.revPct),
+                            rev: formatRevenueDisplay(v.rev),
+                            revTarget: formatRevenueDisplay(v.revTarget)
+                        };
+                    });
+                    periodConfigs = { ...periodConfigs, ...normalizedPeriods };
                 }
                 if (Array.isArray(payload.branches) && payload.branches.length > 0) {
                     branchesData = payload.branches
@@ -1022,14 +1055,20 @@
             trainingCard.classList.toggle('ring-purple-500/60', category === 'TRAINING');
 
             if (branch === 'ALL' && isFull) {
+                const satpamPct = normalizePctDisplay(cfg.satpamPct);
+                const trainingPct = normalizePctDisplay(cfg.trainingPct);
+                const revPct = normalizePctDisplay(cfg.revPct);
+                const revLabel = formatRevenueDisplay(cfg.rev);
+                const revTargetLabel = formatRevenueDisplay(cfg.revTarget);
+
                 document.getElementById('kpiSatpamVal').textContent = cfg.satpam.toLocaleString();
-                document.getElementById('kpiSatpamTarget').textContent = `Target: ${cfg.satpamTarget.toLocaleString()} (${cfg.satpamPct}% Achieved)`;
+                document.getElementById('kpiSatpamTarget').textContent = `Target: ${cfg.satpamTarget.toLocaleString()} (${satpamPct.toFixed(1)}% Achieved)`;
                 document.getElementById('kpiTrainingVal').textContent = cfg.training.toLocaleString();
-                document.getElementById('kpiTrainingTarget').textContent = `Target: ${cfg.trainingTarget.toLocaleString()} (${cfg.trainingPct}% Achieved)`;
-                document.getElementById('kpiRevenueVal').textContent = `Rp ${cfg.rev}`;
-                document.getElementById('kpiRevenueTarget').textContent = `Target: Rp ${cfg.revTarget} (${cfg.revPct}%)`;
-                document.getElementById('kpiRevenueBar').style.width = `${Math.min(cfg.revPct, 100)}%`;
-                document.getElementById('kpiRevenuePct').textContent = `${cfg.revPct}%`;
+                document.getElementById('kpiTrainingTarget').textContent = `Target: ${cfg.trainingTarget.toLocaleString()} (${trainingPct.toFixed(1)}% Achieved)`;
+                document.getElementById('kpiRevenueVal').textContent = `Rp ${revLabel}`;
+                document.getElementById('kpiRevenueTarget').textContent = `Target: Rp ${revTargetLabel} (${revPct.toFixed(1)}%)`;
+                document.getElementById('kpiRevenueBar').style.width = `${Math.min(revPct, 100)}%`;
+                document.getElementById('kpiRevenuePct').textContent = `${revPct.toFixed(1)}%`;
                 document.getElementById('kpiBranchVal').textContent = '35';
                 document.getElementById('kpiCsatVal').textContent = cfg.csat;
                 filteredBranches = [...permitted];
