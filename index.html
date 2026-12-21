@@ -906,67 +906,73 @@
                 labelEl.textContent = `${period} • ${branch === 'ALL' ? 'All Cabang' : branch}`;
             }
 
-            // 1. Jika ada data dari tab `proporsi` di Google Sheets, prioritaskan yang cocok dengan period & branch
-            if (Array.isArray(proportionsData) && proportionsData.length > 0) {
-                const matchBranch = proportionsData.filter(p =>
-                    (p.period === period || p.period === 'ALL') &&
-                    (branch === 'ALL' ? p.branch === 'ALL' || true : p.branch === branch)
-                );
-                const rows = matchBranch.length ? matchBranch : proportionsData;
-                const map = new Map();
-                rows.forEach(r => {
-                    const meta = PROGRAM_META[r.program] || { category: 'ALL', color: '#38bdf8' };
-                    if (category !== 'ALL' && meta.category !== 'ALL' && meta.category !== category) return;
-                    map.set(r.program, {
-                        value: (map.get(r.program)?.value || 0) + (Number(r.value) || 0),
-                        color: meta.color
-                    });
-                });
-                if (map.size > 0) {
-                    const labels = Array.from(map.keys());
-                    const values = labels.map(k => map.get(k).value);
-                    const colors = labels.map(k => map.get(k).color);
-                    return { labels, values, colors };
-                }
-            }
-
-            // 2. Fallback dinamis dari realisasi Satpam & Training pada cabang/periode terpilih
             const scopeBranches = branch === 'ALL'
                 ? permitted
                 : permitted.filter(b => b.name === branch);
-            const periodFactor = period === 'DEC' ? 0.1 : (period === 'Q4' ? 0.28 : 1);
+            const cfg = periodConfigs?.[period];
+            const isFullScope = branch === 'ALL' && permitted.length === branchesData.length;
 
-            const satpamTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.satpam) || 0), 0) * periodFactor;
-            const trainingTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.training) || 0), 0) * periodFactor;
+            // 1. Ambil total Satpam & Training dari tab `proporsi` jika tersedia
+            let satpamTotal = 0;
+            let trainingTotal = 0;
+            let hasSheetProporsi = false;
 
-            const satpamItems = [
-                { label: 'Gada Pratama', value: Math.round(satpamTotal * 0.59), color: '#3b82f6' },
-                { label: 'Gada Madya', value: Math.round(satpamTotal * 0.28), color: '#6366f1' },
-                { label: 'Gada Utama', value: Math.round(satpamTotal * 0.13), color: '#10b981' }
-            ];
-            const trainingItems = [
-                { label: 'Service Excellence', value: Math.round(trainingTotal * 0.61), color: '#f97316' },
-                { label: 'Hospitality & Security', value: Math.round(trainingTotal * 0.39), color: '#eab308' }
-            ];
+            if (Array.isArray(proportionsData) && proportionsData.length > 0) {
+                const matched = proportionsData.filter(p => {
+                    const periodOk = p.period === period || p.period === 'ALL';
+                    const branchOk = branch === 'ALL'
+                        ? (p.branch === 'ALL' || permitted.some(b => b.name === p.branch))
+                        : p.branch === branch;
+                    return periodOk && branchOk;
+                });
+                const rows = matched.length ? matched : proportionsData;
 
-            let items = [];
-            if (category === 'SATPAM') items = satpamItems;
-            else if (category === 'TRAINING') items = trainingItems;
-            else items = [...satpamItems, ...trainingItems];
+                rows.forEach(r => {
+                    const prog = String(r.program || '').toLowerCase();
+                    const metaCat = PROGRAM_META[r.program]?.category;
+                    const val = Number(r.value) || 0;
+                    if (metaCat === 'SATPAM' || prog.includes('satpam') || prog.includes('gada')) {
+                        satpamTotal += val;
+                        hasSheetProporsi = true;
+                    } else if (metaCat === 'TRAINING' || prog.includes('training') || prog.includes('service') || prog.includes('hospitality')) {
+                        trainingTotal += val;
+                        hasSheetProporsi = true;
+                    }
+                });
+            }
 
-            const sum = items.reduce((a, x) => a + x.value, 0);
+            // 2. Fallback ke data periode (jika all cabang) atau realisasi cabang terpilih
+            if (!hasSheetProporsi || (satpamTotal === 0 && trainingTotal === 0)) {
+                if (isFullScope && cfg) {
+                    satpamTotal = Number(cfg.satpam) || 0;
+                    trainingTotal = Number(cfg.training) || 0;
+                } else {
+                    const periodFactor = period === 'DEC' ? 0.1 : (period === 'Q4' ? 0.28 : 1);
+                    satpamTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.satpam) || 0), 0) * periodFactor;
+                    trainingTotal = scopeBranches.reduce((acc, b) => acc + (Number(b.training) || 0), 0) * periodFactor;
+                }
+            }
+
+            const items = [];
+            if (category === 'ALL' || category === 'SATPAM') {
+                items.push({ label: 'Pendidikan Satpam', value: Math.max(0, satpamTotal), color: '#3b82f6' });
+            }
+            if (category === 'ALL' || category === 'TRAINING') {
+                items.push({ label: 'Training Layanan', value: Math.max(0, trainingTotal), color: '#a855f7' });
+            }
+
+            const sum = items.reduce((acc, x) => acc + x.value, 0);
             if (sum <= 0) {
                 return {
-                    labels: ['Gada Pratama', 'Gada Madya', 'Gada Utama', 'Service Excellence', 'Hospitality & Security'],
-                    values: [38, 18, 8, 22, 14],
-                    colors: ['#3b82f6', '#6366f1', '#10b981', '#f97316', '#eab308']
+                    labels: ['Pendidikan Satpam', 'Training Layanan'],
+                    values: [60, 40],
+                    colors: ['#3b82f6', '#a855f7']
                 };
             }
 
-            const pctValues = items.map(x => Number(((x.value / sum) * 100).toFixed(1)));
             return {
                 labels: items.map(x => x.label),
-                values: pctValues,
+                values: items.map(x => Number(((x.value / sum) * 100).toFixed(1))),
                 colors: items.map(x => x.color)
             };
         }
