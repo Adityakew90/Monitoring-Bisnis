@@ -639,9 +639,19 @@
             if (!url) return false;
 
             try {
-                const res = await fetch(url, { cache: 'no-store' });
+                // Gunakan URL langsung tanpa header/cache custom agar tidak memicu CORS preflight di Google Apps Script
+                const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                const payload = await res.json();
+                const text = await res.text();
+                let payload;
+                try {
+                    payload = JSON.parse(text);
+                } catch (parseErr) {
+                    throw new Error('Respon bukan JSON. Cek apakah URL /exec & izin Anyone sudah benar.');
+                }
+                if (payload.ok === false) {
+                    throw new Error(payload.error || 'Error dari Apps Script');
+                }
 
                 if (payload.periods && typeof payload.periods === 'object') {
                     periodConfigs = { ...periodConfigs, ...payload.periods };
@@ -671,7 +681,7 @@
                 return true;
             } catch (err) {
                 console.error('Google Sheets sync error:', err);
-                if (showFeedback) showToast('Gagal sync Google Sheets. Cek izin Web App (Anyone).');
+                if (showFeedback) showToast('Gagal sync: ' + (err.message || 'Cek izin Web App (Anyone).'));
                 return false;
             }
         }
