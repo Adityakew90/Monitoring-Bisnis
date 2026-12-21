@@ -511,6 +511,10 @@
         };
 
         let remoteUsers = [];
+        let currentUser = null;
+        let filteredBranches = [...branchesData];
+        let currentPage = 1;
+        const pageSize = 10;
         let periodicChartInstance = null;
         let doughnutChartInstance = null;
 
