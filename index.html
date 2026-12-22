@@ -1055,24 +1055,28 @@
             trainingCard.classList.toggle('ring-purple-500/60', category === 'TRAINING');
 
             if (branch === 'ALL' && isFull) {
-                const satpamPct = normalizePctDisplay(cfg.satpamPct);
-                const trainingPct = normalizePctDisplay(cfg.trainingPct);
+                const s = permitted.reduce((a, b) => a + (Number(b.satpam) || 0), 0);
+                const t = permitted.reduce((a, b) => a + (Number(b.training) || 0), 0);
+                const ts = permitted.reduce((a, b) => a + (Number(b.targetSatpam) || 0), 0);
+                const tt = permitted.reduce((a, b) => a + (Number(b.targetTraining) || 0), 0);
+                const satpamPct = ts > 0 ? (s / ts) * 100 : normalizePctDisplay(cfg.satpamPct);
+                const trainingPct = tt > 0 ? (t / tt) * 100 : normalizePctDisplay(cfg.trainingPct);
                 const revPct = normalizePctDisplay(cfg.revPct);
                 const revLabel = formatRevenueDisplay(cfg.rev);
                 const revTargetLabel = formatRevenueDisplay(cfg.revTarget);
 
-                document.getElementById('kpiSatpamVal').textContent = cfg.satpam.toLocaleString();
-                document.getElementById('kpiSatpamTarget').textContent = `Target: ${cfg.satpamTarget.toLocaleString()} (${satpamPct.toFixed(1)}% Achieved)`;
-                document.getElementById('kpiTrainingVal').textContent = cfg.training.toLocaleString();
-                document.getElementById('kpiTrainingTarget').textContent = `Target: ${cfg.trainingTarget.toLocaleString()} (${trainingPct.toFixed(1)}% Achieved)`;
+                document.getElementById('kpiSatpamVal').textContent = s.toLocaleString();
+                document.getElementById('kpiSatpamTarget').textContent = `Target: ${ts.toLocaleString()} (${satpamPct.toFixed(1)}% Achieved)`;
+                document.getElementById('kpiTrainingVal').textContent = t.toLocaleString();
+                document.getElementById('kpiTrainingTarget').textContent = `Target: ${tt.toLocaleString()} (${trainingPct.toFixed(1)}% Achieved)`;
                 document.getElementById('kpiRevenueVal').textContent = `Rp ${revLabel}`;
                 document.getElementById('kpiRevenueTarget').textContent = `Target: Rp ${revTargetLabel} (${revPct.toFixed(1)}%)`;
                 document.getElementById('kpiRevenueBar').style.width = `${Math.min(revPct, 100)}%`;
                 document.getElementById('kpiRevenuePct').textContent = `${revPct.toFixed(1)}%`;
-                document.getElementById('kpiBranchVal').textContent = '35';
+                document.getElementById('kpiBranchVal').textContent = String(permitted.length);
 
-                const totalReal = (Number(cfg.satpam) || 0) + (Number(cfg.training) || 0);
-                const totalTgt = (Number(cfg.satpamTarget) || 0) + (Number(cfg.trainingTarget) || 0);
+                const totalReal = s + t;
+                const totalTgt = ts + tt;
                 const totalPct = totalTgt > 0 ? (totalReal / totalTgt) * 100 : 0;
                 const totalBadge = document.getElementById('kpiTotalStatusBadge');
                 const statusLabel = totalPct >= 100 ? 'Target Achieved' : (totalPct >= 89 ? 'On Track' : (totalPct >= 80 ? 'Needs Review' : 'At Risk'));
