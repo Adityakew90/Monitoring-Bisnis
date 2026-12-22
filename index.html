@@ -184,7 +184,6 @@
                     <div class="mt-3">
                         <div class="flex items-baseline justify-between">
                             <span id="kpiSatpamVal" class="text-2xl xl:text-[26px] font-bold text-white">18,450</span>
-                            <span id="kpiSatpamTrend" class="text-xs font-semibold text-emerald-400">+6.4%</span>
                         </div>
                         <p id="kpiSatpamTarget" class="text-[11px] text-slate-400 mt-1">Target: 20,000 (92.2% Achieved)</p>
                     </div>
@@ -195,7 +194,6 @@
                     <div class="mt-3">
                         <div class="flex items-baseline justify-between">
                             <span id="kpiTrainingVal" class="text-2xl xl:text-[26px] font-bold text-white">12,180</span>
-                            <span id="kpiTrainingTrend" class="text-xs font-semibold text-emerald-400">+4.8%</span>
                         </div>
                         <p id="kpiTrainingTarget" class="text-[11px] text-slate-400 mt-1">Target: 13,500 (90.2% Achieved)</p>
                     </div>
@@ -576,6 +574,21 @@
                 return `${Number(num.toFixed(1))} B`;
             }
             return cleaned;
+        }
+
+        function formatShortNumber(val) {
+            const num = Number(val) || 0;
+            const abs = Math.abs(num);
+            if (abs >= 1e9) {
+                return (Math.trunc((num / 1e9) * 10) / 10).toFixed(1).replace('.', ',') + ' M';
+            }
+            if (abs >= 1e6) {
+                return (Math.trunc((num / 1e6) * 10) / 10).toFixed(1).replace('.', ',') + ' Jt';
+            }
+            if (abs >= 1e3) {
+                return (Math.trunc((num / 1e3) * 10) / 10).toFixed(1).replace('.', ',') + ' Rb';
+            }
+            return num.toLocaleString('id-ID');
         }
 
         function togglePasswordVisibility(id) {
@@ -1065,10 +1078,10 @@
                 const revLabel = formatRevenueDisplay(cfg.rev);
                 const revTargetLabel = formatRevenueDisplay(cfg.revTarget);
 
-                document.getElementById('kpiSatpamVal').textContent = s.toLocaleString();
-                document.getElementById('kpiSatpamTarget').textContent = `Target: ${ts.toLocaleString()} (${satpamPct.toFixed(1)}% Achieved)`;
-                document.getElementById('kpiTrainingVal').textContent = t.toLocaleString();
-                document.getElementById('kpiTrainingTarget').textContent = `Target: ${tt.toLocaleString()} (${trainingPct.toFixed(1)}% Achieved)`;
+                document.getElementById('kpiSatpamVal').textContent = formatShortNumber(s);
+                document.getElementById('kpiSatpamTarget').textContent = `Target: ${formatShortNumber(ts)} (${satpamPct.toFixed(1)}% Achieved)`;
+                document.getElementById('kpiTrainingVal').textContent = formatShortNumber(t);
+                document.getElementById('kpiTrainingTarget').textContent = `Target: ${formatShortNumber(tt)} (${trainingPct.toFixed(1)}% Achieved)`;
                 document.getElementById('kpiRevenueVal').textContent = `Rp ${revLabel}`;
                 document.getElementById('kpiRevenueTarget').textContent = `Target: Rp ${revTargetLabel} (${revPct.toFixed(1)}%)`;
                 document.getElementById('kpiRevenueBar').style.width = `${Math.min(revPct, 100)}%`;
@@ -1081,7 +1094,7 @@
                 const totalBadge = document.getElementById('kpiTotalStatusBadge');
                 const statusLabel = totalPct >= 100 ? 'Target Achieved' : (totalPct >= 89 ? 'On Track' : (totalPct >= 80 ? 'Needs Review' : 'At Risk'));
                 document.getElementById('kpiCsatVal').textContent = `${totalPct.toFixed(1)}%`;
-                document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${totalReal.toLocaleString()} / ${totalTgt.toLocaleString()})`;
+                document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${formatShortNumber(totalReal)} / ${formatShortNumber(totalTgt)})`;
                 if (totalBadge) {
                     totalBadge.textContent = statusLabel;
                     totalBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(statusLabel)}`;
@@ -1094,10 +1107,10 @@
                 const tt = permitted.reduce((a, b) => a + (b.targetTraining || 0), 0);
                 const sp = ts > 0 ? ((s / ts) * 100).toFixed(1) : '0.0';
                 const tp = tt > 0 ? ((t / tt) * 100).toFixed(1) : '0.0';
-                document.getElementById('kpiSatpamVal').textContent = s.toLocaleString();
-                document.getElementById('kpiSatpamTarget').textContent = `Target: ${ts.toLocaleString()} (${sp}% Achieved)`;
-                document.getElementById('kpiTrainingVal').textContent = t.toLocaleString();
-                document.getElementById('kpiTrainingTarget').textContent = `Target: ${tt.toLocaleString()} (${tp}% Achieved)`;
+                document.getElementById('kpiSatpamVal').textContent = formatShortNumber(s);
+                document.getElementById('kpiSatpamTarget').textContent = `Target: ${formatShortNumber(ts)} (${sp}% Achieved)`;
+                document.getElementById('kpiTrainingVal').textContent = formatShortNumber(t);
+                document.getElementById('kpiTrainingTarget').textContent = `Target: ${formatShortNumber(tt)} (${tp}% Achieved)`;
                 document.getElementById('kpiBranchVal').textContent = String(permitted.length);
 
                 const totalReal = s + t;
@@ -1106,7 +1119,7 @@
                 const totalBadge = document.getElementById('kpiTotalStatusBadge');
                 const statusLabel = totalPct >= 100 ? 'Target Achieved' : (totalPct >= 89 ? 'On Track' : (totalPct >= 80 ? 'Needs Review' : 'At Risk'));
                 document.getElementById('kpiCsatVal').textContent = `${totalPct.toFixed(1)}%`;
-                document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${totalReal.toLocaleString()} / ${totalTgt.toLocaleString()})`;
+                document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${formatShortNumber(totalReal)} / ${formatShortNumber(totalTgt)})`;
                 if (totalBadge) {
                     totalBadge.textContent = statusLabel;
                     totalBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(statusLabel)}`;
@@ -1117,10 +1130,10 @@
                 if (b) {
                     const sp = (b.pctSatpam || 0).toFixed(1);
                     const tp = (b.pctTraining || 0).toFixed(1);
-                    document.getElementById('kpiSatpamVal').textContent = b.satpam.toLocaleString();
-                    document.getElementById('kpiSatpamTarget').textContent = `Target: ${(b.targetSatpam || 0).toLocaleString()} (${sp}% Achieved)`;
-                    document.getElementById('kpiTrainingVal').textContent = b.training.toLocaleString();
-                    document.getElementById('kpiTrainingTarget').textContent = `Target: ${(b.targetTraining || 0).toLocaleString()} (${tp}% Achieved)`;
+                    document.getElementById('kpiSatpamVal').textContent = formatShortNumber(b.satpam);
+                    document.getElementById('kpiSatpamTarget').textContent = `Target: ${formatShortNumber(b.targetSatpam || 0)} (${sp}% Achieved)`;
+                    document.getElementById('kpiTrainingVal').textContent = formatShortNumber(b.training);
+                    document.getElementById('kpiTrainingTarget').textContent = `Target: ${formatShortNumber(b.targetTraining || 0)} (${tp}% Achieved)`;
                     document.getElementById('kpiBranchVal').textContent = '1';
 
                     const totalReal = (Number(b.satpam) || 0) + (Number(b.training) || 0);
@@ -1129,7 +1142,7 @@
                     const totalBadge = document.getElementById('kpiTotalStatusBadge');
                     const statusLabel = totalPct >= 100 ? 'Target Achieved' : (totalPct >= 89 ? 'On Track' : (totalPct >= 80 ? 'Needs Review' : 'At Risk'));
                     document.getElementById('kpiCsatVal').textContent = `${totalPct.toFixed(1)}%`;
-                    document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${totalReal.toLocaleString()} / ${totalTgt.toLocaleString()})`;
+                    document.getElementById('kpiTotalTargetSub').textContent = `Satpam + Training (${formatShortNumber(totalReal)} / ${formatShortNumber(totalTgt)})`;
                     if (totalBadge) {
                         totalBadge.textContent = statusLabel;
                         totalBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(statusLabel)}`;
